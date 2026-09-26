@@ -823,9 +823,14 @@ class MainWindow(QMainWindow):
                 rr, rg, rb,
                 br, bg, bb
             )
-        """Handle preview update"""
-        if not pixmap.isNull():
-            self.preview_label.setPixmap(pixmap)
+    def on_preview_updated(self, pixmap):
+        """Handle preview update from worker"""
+        try:
+            if pixmap and not pixmap.isNull():
+                scaled = pixmap.scaled(self.preview_label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                self.preview_label.setPixmap(scaled)
+        except Exception as e:
+            self.statusBar().showMessage(f"Preview update error: {e}")
 
     def on_error(self, error_msg: str):
         """Handle errors from worker"""
