@@ -44,10 +44,10 @@ void setup() {
   Serial.println("4-Edge Mode: FE,TR,TG,TB,LR,LG,LB,RR,RG,RB,BR,BG,BB");
   Serial.print("Total LEDs: ");
   Serial.println(NUM_LEDS);
-  Serial.print("Edge Config: Top=");
-  Serial.print(ledTop);
-  Serial.print(" Left=");
+  Serial.print("Edge Config: Left=");
   Serial.print(ledLeft);
+  Serial.print(" Top=");
+  Serial.print(ledTop);
   Serial.print(" Right=");
   Serial.print(ledRight);
   Serial.print(" Bottom=");
@@ -210,20 +210,20 @@ bool parseEdgeColors(String data) {
 }
 
 void updateEdgeLEDs() {
-  // Assign colors to LED sections based on edge configuration
+  // Physical strip order: Left -> Top -> Right -> Bottom
   int currentLED = 0;
+  
+  // LEFT edge starts at LED 0
+  uint32_t leftColor = strip.Color(leftR, leftG, leftB);
+  for (int i = 0; i < ledLeft && currentLED < NUM_LEDS; i++) {
+    strip.setPixelColor(currentLED, leftColor);
+    currentLED++;
+  }
   
   // TOP edge
   uint32_t topColor = strip.Color(topR, topG, topB);
   for (int i = 0; i < ledTop && currentLED < NUM_LEDS; i++) {
     strip.setPixelColor(currentLED, topColor);
-    currentLED++;
-  }
-  
-  // LEFT edge
-  uint32_t leftColor = strip.Color(leftR, leftG, leftB);
-  for (int i = 0; i < ledLeft && currentLED < NUM_LEDS; i++) {
-    strip.setPixelColor(currentLED, leftColor);
     currentLED++;
   }
   
@@ -259,7 +259,7 @@ void updateEdgeLEDs() {
  * EDGE LED CONFIGURATION:
  * - Modify ledTop, ledLeft, ledRight, ledBottom values to match your physical layout
  * - Total should match NUM_LEDS for optimal performance
- * - Example for 60 LEDs: Top=15, Left=15, Right=15, Bottom=15
+ * - Physical strip order: Left=15, Top=15, Right=15, Bottom=15 (LED 0-14, 15-29, 30-44, 45-59)
  * 
  * MODES:
  * 1. Single Color (FF,RR,GG,BB): All LEDs same color
